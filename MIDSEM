@@ -1,0 +1,67 @@
+from machine import Pin
+from hcsr04 import HCSR04
+from neopixel import NeoPixel
+import time
+
+# Ultrasonic Sensor
+sensor = HCSR04(trigger_pin=5, echo_pin=18)
+)
+IN1 = Pin(2, Pin.OUT)
+IN2 = Pin(4, Pin.OUT)
+
+#  LED
+led1 = Pin(19, Pin.OUT)
+led2 = Pin(12, Pin.OUT)
+
+# NeoPixel Strip 
+np_pin = Pin(21, Pin.OUT)
+np = NeoPixel(np_pin, 16)
+
+def strip_on_animation():
+    for i in range(16):
+        np[i] = (275,50, 0) #green colour  
+        np.write()
+        time.sleep(0.05)
+
+def strip_off():
+    for i in range(16):
+        np[i] = (0, 0, 0)
+    np.write()
+
+while True:
+    try:
+        distance = sensor.distance_cm()
+        print("Distance:", distance, "cm")
+
+        if distance <= 20:
+            # Motor ON
+            IN1.on()
+            IN2.off()
+
+            # Normal LED ON
+            led1.on()
+            led2.on()
+
+            # NeoPixel 
+            strip_on_animation()
+
+        else:
+            # Motor OFF
+            IN1.off()
+            IN2.off()
+
+            # LED OFF
+            led1.off()
+            led2.off()
+
+            # NeoPixel OFF
+            strip_off()
+
+        time.sleep(0.2)
+
+    except:
+        IN1.off()
+        IN2.off()
+        led1.off()
+        led2.off()
+        strip_off()
